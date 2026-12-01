@@ -1,0 +1,8 @@
+node_modules/
+server/node_modules/
+server/.env
+server/uploads/*.webm
+server/uploads/*.wav
+server/uploads/*.mp3
+.DS_Store
+Thumbs.db

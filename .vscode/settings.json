@@ -1,0 +1,11 @@
+{
+    "kiroAgent.configureMCP": "Disabled",
+    "python-envs.pythonProjects": [
+        {
+            "path": ".vscode",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
+    ],
+    "html.autoClosingTags": false
+}

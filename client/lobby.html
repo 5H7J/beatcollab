@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatCollab — Lobby</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="/js/adshield.js" defer></script>
+  <script>
+    window.beatCollabAds = window.beatCollabAds || { requested: 0, loaded: 0, failed: 0 };
+    window.beatCollabAds.requested += 2;
+    window.__bcAdLoaded = function () { window.beatCollabAds.loaded += 1; };
+    window.__bcAdFailed = function () { window.beatCollabAds.failed += 1; };
+    (function (d) {
+      var target = [d.documentElement, d.body].filter(Boolean).pop();
+      var s = d.createElement('script');
+      s.dataset.zone = '10837345';
+      s.src = 'https://nap5k.com/tag.min.js';
+      s.async = true;
+      s.onload = window.__bcAdLoaded;
+      s.onerror = window.__bcAdFailed;
+      target.appendChild(s);
+    })(document);
+  </script>
+  <script src="https://5gvci.com/act/files/tag.min.js?z=10837331" data-cfasync="false" async onload="window.__bcAdLoaded()" onerror="window.__bcAdFailed()"></script>
+</head>
+<body class="page-lobby">
+
+  <!-- ── Floating Navbar ──────────────────────────────────────── -->
+  <div class="lobby-nav-wrap">
+    <nav class="lobby-nav">
+      <a href="/lobby.html" class="nav-logo" style="text-decoration:none;">
+        <img src="/assets/logo.png" alt="BeatCollab" style="height:32px;width:32px;border-radius:8px;vertical-align:middle;" />
+        BeatCollab
+      </a>
+      <div class="nav-actions">
+        <span class="nav-user" id="nav-username"></span>
+        <button class="btn btn-ghost btn-sm lobby-nav-btn" id="logout-btn">Change name</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ── Default lobby: create + join ────────────────────────── -->
+  <div class="lobby-scene" id="lobby-screen">
+
+    <!-- Create Room — hero card -->
+    <div class="lobby-hero-card" id="create-panel">
+
+      <div class="lobby-card-header">
+        <span class="lobby-card-icon">🎛️</span>
+        <div>
+          <div class="lobby-card-title">Create Room</div>
+          <div class="lobby-card-sub">Pick a beat and invite your crew.</div>
+        </div>
+      </div>
+
+      <!-- Beat selection -->
+      <div class="lobby-section-label">Choose Beat</div>
+      <div class="beat-cards">
+        <div class="beat-card" data-beat="hiphop">
+          <span class="beat-emoji">🎤</span>
+          <div class="beat-name">Hip-Hop</div>
+          <div class="beat-bpm">95 BPM</div>
+        </div>
+        <div class="beat-card" data-beat="trap">
+          <span class="beat-emoji">🔥</span>
+          <div class="beat-name">Trap</div>
+          <div class="beat-bpm">140 BPM</div>
+        </div>
+        <div class="beat-card" data-beat="lofi">
+          <span class="beat-emoji">☁️</span>
+          <div class="beat-name">Lo-Fi</div>
+          <div class="beat-bpm">85 BPM</div>
+        </div>
+        <div class="beat-card" data-beat="custom" id="custom-beat-card"
+          style="grid-column:1/-1;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;">
+          <div style="flex:1;min-width:0;">
+            <div class="beat-name">Own Beat</div>
+            <div class="beat-bpm" id="custom-beat-name"
+              style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">No file chosen</div>
+          </div>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;flex-shrink:0;">
+            Choose file
+            <input type="file" id="custom-beat-file" accept="audio/*" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Locked until beat is selected -->
+      <div id="create-locked-section" class="create-locked-section">
+
+        <button class="btn btn-primary btn-full btn-lg" id="create-btn" disabled>Pick a beat to create a room</button>
+
+      </div>
+    </div>
+
+    <!-- Join Room — secondary card -->
+    <div class="lobby-join-card" id="join-panel">
+      <div class="lobby-card-header" style="margin-bottom:16px;">
+        <span class="lobby-card-icon" style="filter:drop-shadow(0 0 8px #06b6d4aa);">🚀</span>
+        <div>
+          <div class="lobby-card-title" style="color:#67e8f9;">Join Room</div>
+          <div class="lobby-card-sub">Enter a room code.</div>
+        </div>
+      </div>
+      <input id="join-code" class="input input-code lobby-join-input" type="text"
+        placeholder="ABCD12" maxlength="6" autocomplete="off" />
+      <button class="btn btn-full btn-lg" id="join-btn" style="margin-top:12px;">🚀 Join Room</button>
+    </div>
+
+  </div><!-- /#lobby-screen -->
+
+  <!-- ── Room-active: full-screen waiting room ────────────────── -->
+  <div id="waiting-panel" class="hidden">
+    <div class="room-scene">
+
+      <!-- Room code hero -->
+      <div class="room-code-float">
+        <div class="room-code-label">Room Code</div>
+        <div class="room-code-value" id="room-code-display">------</div>
+        <span class="room-code-copy" id="copy-code-btn">📋 Copy code</span>
+      </div>
+
+      <!-- Beat + players row -->
+      <div class="room-info-row">
+
+        <div class="room-beat-float">
+          <div class="room-beat-row">
+            <span id="room-beat-emoji" class="room-beat-emoji-icon">🎤</span>
+            <div class="room-beat-info">
+              <div class="room-beat-name-text" id="room-beat-name">Hip-Hop</div>
+              <div class="room-beat-sub">selected beat</div>
+            </div>
+          </div>
+
+          <div id="host-controls" class="hidden" style="margin-top:20px;">
+            <button class="btn btn-primary btn-full btn-lg" id="start-btn">🎵 Start Round</button>
+            <p class="text-muted text-center mt-2" style="font-size:0.78rem;">At least 1 player needed</p>
+            <button class="btn-back-lobby" id="back-to-lobby-btn">← Back to Lobby</button>
+          </div>
+
+          <div class="guest-wait-box" id="guest-wait">
+            <span class="guest-wait-dot"></span>
+            <div class="text-secondary" style="font-size:0.88rem;">Waiting for host to start...</div>
+            <button class="btn-back-lobby" id="back-to-lobby-btn-guest">← Back to Lobby</button>
+          </div>
+        </div>
+
+        <div class="room-players-float">
+          <div class="room-active-players-header">
+            <span class="player-count" id="player-count">1</span>
+            <div>
+              <div class="room-players-label">players</div>
+              <div class="sub-label">in room</div>
+            </div>
+          </div>
+          <div class="player-list" id="player-list"></div>
+        </div>
+
+      </div><!-- /.room-info-row -->
+
+    </div><!-- /.room-scene -->
+  </div><!-- /#waiting-panel -->
+
+  <!-- flash overlay -->
+  <div id="room-flash"></div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+  <script src="/js/chat-panel.js"></script>
+  <script src="/js/lobby.js"></script>
+
+  <div class="version-badge">v1.0.0</div>
+
+  <a href="https://discord.gg/DB4wMAFTEZ" target="_blank" class="discord-btn" title="Join Discord">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+  </a>
+
+  <!-- Legal Links -->
+  <a href="/privacy.html" class="legal-link legal-link-left">Privacy Policy</a>
+  <a href="/terms.html" class="legal-link legal-link-right">Terms of Use</a>
+</body>
+</html>

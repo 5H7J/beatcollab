@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatCollab — Round</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script>(function(s){s.dataset.zone='10837345',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+  <script src="https://5gvci.com/act/files/tag.min.js?z=10837331" data-cfasync="false" async></script>
+</head>
+<body class="page-game">
+
+  <!-- ── Floating Navbar (same system as lobby) ─────────────── -->
+  <div class="lobby-nav-wrap">
+    <nav class="lobby-nav">
+      <a href="/lobby.html" class="nav-logo" style="text-decoration:none;">
+        <img src="/assets/logo.png" alt="BeatCollab" style="height:32px;width:32px;border-radius:8px;vertical-align:middle;" />
+        BeatCollab
+      </a>
+      <span class="game-nav-room" id="nav-room-code">------</span>
+      <div class="nav-actions">
+        <span class="nav-user" id="nav-username"></span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ── Game Scene ─────────────────────────────────────────── -->
+  <div class="game-scene">
+
+    <!-- TOP HUD STRIP: beat visualizer + level meter -->
+    <div class="game-hud-strip">
+      <div class="game-viz-pod">
+        <canvas id="viz-canvas"></canvas>
+        <span class="viz-label" id="viz-label">Beat</span>
+        <span class="beat-badge" id="beat-badge">Hip-Hop · 95 BPM</span>
+        <span class="round-pill" id="round-num">Round 1</span>
+      </div>
+      <div class="game-level-pod" id="level-pod">
+        <div class="level-pod-label">Input Level</div>
+        <canvas id="level-canvas"></canvas>
+        <div class="level-pod-status" id="level-status">Mic inactive</div>
+      </div>
+    </div>
+
+    <!-- MAIN STAGE: role banner + hero record area -->
+    <div class="game-stage">
+
+      <!-- Role banner -->
+      <div id="role-banner" style="display:none;">
+        <span id="role-banner-text"></span>
+        <button id="replay-beat-btn" class="btn-replay-beat" style="display:none;">↺ Replay beat</button>
+      </div>
+
+      <!-- Hero record pod -->
+      <div class="record-center">
+
+        <!-- Status -->
+        <div id="status-banner" class="status-banner status-waiting">
+          Waiting for the drop...
+        </div>
+
+        <!-- Timer + mic -->
+        <div class="timer-section">
+          <div class="timer-wrap">
+            <svg class="timer-svg" width="140" height="140" viewBox="0 0 130 130">
+              <circle class="timer-track" cx="65" cy="65" r="56" stroke-width="6"/>
+              <circle class="timer-prog" id="timer-circle" cx="65" cy="65" r="56"
+                stroke-width="6" stroke-dasharray="351.86" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-text">
+              <div class="timer-num" id="timer-num">60</div>
+              <div class="timer-label">SEC</div>
+            </div>
+          </div>
+
+          <div class="record-area">
+            <div class="record-btn-wrap" id="record-wrap">
+              <div class="record-ring"></div>
+              <div class="record-ring"></div>
+              <div class="record-ring"></div>
+              <button class="record-btn" id="record-btn" title="Record">🎙️</button>
+            </div>
+            <p class="record-hint" id="record-hint">Tap to record</p>
+          </div>
+        </div>
+
+        <!-- Submit area -->
+        <div class="submit-area" id="submit-area" style="display:none;">
+          <div class="recording-preview" id="recording-preview">
+            <button class="play-btn" id="preview-play-btn">▶</button>
+            <div class="flex-col" style="flex:1;gap:4px;">
+              <div style="font-size:0.84rem;font-weight:700;color:#e9d5ff;">Your recording</div>
+              <div class="progress-bar-wrap" id="preview-progress-wrap">
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="preview-fill"></div></div>
+              </div>
+            </div>
+            <span class="audio-time" id="preview-time">0:00</span>
+          </div>
+          <div class="submit-actions">
+            <button class="btn btn-outline" id="re-record-btn">↺ Re-record</button>
+            <button class="btn btn-primary" id="submit-btn">✓ Submit</button>
+          </div>
+        </div>
+
+        <!-- Submitted confirmation -->
+        <div id="submitted-msg" class="hidden" style="text-align:center;">
+          <div class="submitted-ok">✓ Submitted!</div>
+          <div class="text-muted mt-2" style="font-size:0.84rem;">Waiting for other players...</div>
+        </div>
+
+      </div><!-- /.record-center -->
+    </div><!-- /.game-stage -->
+
+    <!-- SIDE WIDGETS: players only -->
+    <div class="game-widgets">
+      <div class="game-widget-pod game-widget-players">
+        <div class="widget-label">Players</div>
+        <div class="player-list" id="player-list"></div>
+      </div>
+    </div>
+
+  </div><!-- /.game-scene -->
+
+  <script src="/js/config.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+  <script src="/js/chat-panel.js"></script>
+  <script src="/js/game.js"></script>
+
+  <div class="version-badge">v1.0.0</div>
+
+  <a href="https://discord.gg/DB4wMAFTEZ" target="_blank" class="discord-btn" title="Join Discord">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+  </a>
+
+  <!-- Legal Links -->
+  <a href="/privacy.html" class="legal-link legal-link-left">Privacy Policy</a>
+  <a href="/terms.html" class="legal-link legal-link-right">Terms of Use</a>
+</body>
+</html>
