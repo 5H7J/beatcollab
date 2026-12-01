@@ -29,6 +29,23 @@ BeatCollab is a real-time party game for rappers, singers, and anyone who wants 
 - **Next round without rebuilding the room**
 - **Room chat** for quick coordination while the beat runs
 
+## Screenshots
+
+Captured from a live five-player room (`Q6TRPR`, Trap at 140 BPM) running the real server: lobby, shared recording clock, browser-rendered final mix, votes, and the leaderboard.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing.png" alt="BeatCollab landing page" /></td>
+    <td width="50%"><img src="docs/screenshots/lobby.png" alt="BeatCollab waiting room with five players" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/live-round.png" alt="Recording a verse on the shared round clock" /></td>
+    <td><img src="docs/screenshots/results-host.png" alt="Results page with the final mix, winner, and leaderboard" /></td>
+  </tr>
+</table>
+
+[See the full screenshot gallery →](https://5h7j.github.io/beatcollab/)
+
 ## How it works
 
 1. **Create or join** — pick a stage name, choose a beat, and share the room code.
