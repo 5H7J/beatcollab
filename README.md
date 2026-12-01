@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/assets/logo.png" alt="BeatCollab logo" width="72" height="72" />
+  <img src="client/assets/logo.png" alt="BeatCollab logo" width="96" height="96" />
 </p>
 
 <h1 align="center">BeatCollab</h1>
