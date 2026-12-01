@@ -3,65 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BeatCollab is a multiplayer rap game. One beat, sixty seconds, no peeking." />
   <title>BeatCollab</title>
   <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
-  <script>(function(s){s.dataset.zone='10837345',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-  <script src="https://5gvci.com/act/files/tag.min.js?z=10837331" data-cfasync="false" async></script>
 </head>
-<body class="page-login">
+<body class="page-home">
 
-  <!-- Background depth layers -->
-  <div class="ei-bg" aria-hidden="true">
-    <div class="ei-orb ei-orb-1"></div>
-    <div class="ei-orb ei-orb-2"></div>
-    <div class="ei-orb ei-orb-3"></div>
-    <div class="ei-scanlines"></div>
-  </div>
+  <header class="bc-top">
+    <a class="bc-brand" href="/" aria-label="BeatCollab home">
+      <img src="/assets/logo.png" alt="" />
+      BeatCollab
+    </a>
+  </header>
 
-  <!-- Cinematic entry screen -->
-  <div class="ei-stage" id="ei-stage">
+  <main class="bc-stage" id="ei-stage">
+    <section>
+      <p class="bc-kicker">Multiplayer · 1–8 friends · right in your browser</p>
+      <h1 class="bc-title">One beat.<br>Sixty seconds.<br><span>No peeking.</span></h1>
+      <p class="bc-lead">Everyone writes and records their own part at the same time. Nobody hears the others until it all drops as one song.</p>
+      <div class="bc-seq" id="seq" aria-hidden="true"></div>
+    </section>
 
-    <!-- Logo -->
-    <div class="ei-logo-wrap">
-      <span class="ei-mic">🎤</span>
-      <h1 class="ei-logo">BeatCollab</h1>
-      <p class="ei-sub">Drop your verse. Rule the beat.</p>
-    </div>
-
-    <!-- Question + input -->
-    <div class="ei-question-wrap">
-      <p class="ei-question">What's your stage name?</p>
-
-      <div id="error-box" class="ei-error hidden"></div>
-
-      <form id="enter-form" class="ei-form" autocomplete="off">
-        <input
-          id="username-input"
-          class="ei-input"
-          type="text"
-          placeholder="Enter your stage name..."
-          maxlength="20"
-          spellcheck="false"
-          required
-        />
-        <button id="enter-btn" class="ei-btn" type="submit">
-          Enter the Room
-        </button>
+    <section class="bc-join">
+      <h2>Pick a stage name</h2>
+      <form id="enter-form" autocomplete="off">
+        <label for="username-input">Stage name</label>
+        <div class="bc-field">
+          <input id="username-input" type="text" placeholder="e.g. lil_erik" maxlength="20" spellcheck="false" required />
+          <button id="enter-btn" type="submit">Enter</button>
+        </div>
+        <p class="bc-hint">3–20 characters · letters, numbers, _</p>
+        <div id="error-box" class="bc-error hidden" role="alert"></div>
       </form>
+      <ol class="bc-steps">
+        <li><b>01</b>Open a room and send the code to your friends</li>
+        <li><b>02</b>Everyone gets their own part of the beat</li>
+        <li><b>03</b>Hear the full song together, then vote</li>
+      </ol>
+    </section>
+  </main>
 
-      <p class="ei-hint">3–20 characters · letters, numbers, _</p>
-    </div>
+  <footer class="bc-foot">
+    <span>v1.0.0</span>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms of Use</a>
+  </footer>
 
-  </div>
-
-  <!-- Full-screen transition flash -->
   <div class="ei-transition" id="ei-transition" aria-hidden="true"></div>
 
   <script src="/js/config.js"></script>
   <script src="/js/auth.js"></script>
   <script>
     if (getUser()) window.location.href = '/lobby.html';
+
+    // little step sequencer: kick / snare / hats / vox at 120 bpm
+    (() => {
+      const rows = [
+        ['kick',  'x.......x.x.....'],
+        ['snare', '....x.......x...'],
+        ['hats',  'x.x.x.x.x.x.xxx.'],
+        ['vox',   '..x..x....x..x..'],
+      ];
+      const seq = document.getElementById('seq');
+      const cols = [];
+      rows.forEach(([name, pat]) => {
+        const l = document.createElement('span');
+        l.className = 'lbl'; l.textContent = name;
+        seq.appendChild(l);
+        [...pat].forEach((c, i) => {
+          const cell = document.createElement('span');
+          cell.className = 'cell' + (c === 'x' ? ' on' : '') + (i % 4 === 0 ? ' beat4' : '');
+          seq.appendChild(cell);
+          (cols[i] = cols[i] || []).push(cell);
+        });
+      });
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let step = 0;
+      setInterval(() => {
+        cols[(step + 15) % 16].forEach(c => c.classList.remove('head'));
+        cols[step].forEach(c => c.classList.add('head'));
+        step = (step + 1) % 16;
+      }, 125);
+    })();
 
     const showError = (msg) => {
       const box = document.getElementById('error-box');
@@ -87,7 +114,6 @@
         });
         setAuth(data.token, data.user);
 
-        // Cinematic transition before redirect
         const stage = document.getElementById('ei-stage');
         const flash = document.getElementById('ei-transition');
         stage.classList.add('ei-stage--exit');
@@ -97,19 +123,9 @@
       } catch (err) {
         showError(err.message);
         btn.disabled = false;
-        btn.textContent = 'Enter the Room';
+        btn.textContent = 'Enter';
       }
     });
   </script>
-
-  <div class="version-badge">v1.0.0</div>
-
-  <a href="https://discord.gg/DB4wMAFTEZ" target="_blank" class="discord-btn" title="Join Discord">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-  </a>
-
-  <!-- Legal Links -->
-  <a href="/privacy.html" class="legal-link legal-link-left">Privacy Policy</a>
-  <a href="/terms.html" class="legal-link legal-link-right">Terms of Use</a>
 </body>
 </html>

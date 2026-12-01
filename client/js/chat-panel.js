@@ -29,6 +29,10 @@ function initChat(socket, roomCode) {
   root.id = 'live-chat-root';
   root.className = 'live-chat-root';
   root.innerHTML = `
+    <div class="live-chat-head">
+      <span class="live-chat-title">Room chat</span>
+      <span class="live-chat-hint">Enter to send</span>
+    </div>
     <div id="live-chat-stream" class="live-chat-stream" aria-hidden="true"></div>
     <div class="live-chat-composer">
       <input
@@ -39,7 +43,7 @@ function initChat(socket, roomCode) {
         maxlength="200"
         autocomplete="off"
       />
-      <button id="live-chat-send" class="live-chat-send" type="button" aria-label="Send message">></button>
+      <button id="live-chat-send" class="live-chat-send" type="button" aria-label="Send message">Send</button>
     </div>
   `;
   document.body.appendChild(root);

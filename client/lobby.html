@@ -3,183 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Create or join a BeatCollab room and record your part over a shared beat." />
   <title>BeatCollab — Lobby</title>
   <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
-  <script src="/js/adshield.js" defer></script>
-  <script>
-    window.beatCollabAds = window.beatCollabAds || { requested: 0, loaded: 0, failed: 0 };
-    window.beatCollabAds.requested += 2;
-    window.__bcAdLoaded = function () { window.beatCollabAds.loaded += 1; };
-    window.__bcAdFailed = function () { window.beatCollabAds.failed += 1; };
-    (function (d) {
-      var target = [d.documentElement, d.body].filter(Boolean).pop();
-      var s = d.createElement('script');
-      s.dataset.zone = '10837345';
-      s.src = 'https://nap5k.com/tag.min.js';
-      s.async = true;
-      s.onload = window.__bcAdLoaded;
-      s.onerror = window.__bcAdFailed;
-      target.appendChild(s);
-    })(document);
-  </script>
-  <script src="https://5gvci.com/act/files/tag.min.js?z=10837331" data-cfasync="false" async onload="window.__bcAdLoaded()" onerror="window.__bcAdFailed()"></script>
 </head>
 <body class="page-lobby">
 
-  <!-- ── Floating Navbar ──────────────────────────────────────── -->
-  <div class="lobby-nav-wrap">
-    <nav class="lobby-nav">
-      <a href="/lobby.html" class="nav-logo" style="text-decoration:none;">
-        <img src="/assets/logo.png" alt="BeatCollab" style="height:32px;width:32px;border-radius:8px;vertical-align:middle;" />
-        BeatCollab
-      </a>
-      <div class="nav-actions">
-        <span class="nav-user" id="nav-username"></span>
-        <button class="btn btn-ghost btn-sm lobby-nav-btn" id="logout-btn">Change name</button>
-      </div>
-    </nav>
-  </div>
+  <header class="app-top">
+    <a class="bc-brand" href="/lobby.html" aria-label="BeatCollab lobby">
+      <img src="/assets/logo.png" alt="" />
+      BeatCollab
+    </a>
+    <div class="app-top-actions">
+      <span class="app-user" id="nav-username"></span>
+      <button class="btn btn-ghost btn-sm" id="logout-btn">Change name</button>
+    </div>
+  </header>
 
-  <!-- ── Default lobby: create + join ────────────────────────── -->
-  <div class="lobby-scene" id="lobby-screen">
+  <main class="app-main">
+    <section class="page-head lobby-intro">
+      <p class="kicker">Multiplayer · 1–8 friends</p>
+      <h1 class="page-title">Open a room.<br><span>Make a track.</span></h1>
+      <p class="page-lead">Pick a beat, invite your crew, and record your part. Nobody hears the mix until the round is done.</p>
+    </section>
 
-    <!-- Create Room — hero card -->
-    <div class="lobby-hero-card" id="create-panel">
-
-      <div class="lobby-card-header">
-        <span class="lobby-card-icon">🎛️</span>
-        <div>
-          <div class="lobby-card-title">Create Room</div>
-          <div class="lobby-card-sub">Pick a beat and invite your crew.</div>
-        </div>
-      </div>
-
-      <!-- Beat selection -->
-      <div class="lobby-section-label">Choose Beat</div>
-      <div class="beat-cards">
-        <div class="beat-card" data-beat="hiphop">
-          <span class="beat-emoji">🎤</span>
-          <div class="beat-name">Hip-Hop</div>
-          <div class="beat-bpm">95 BPM</div>
-        </div>
-        <div class="beat-card" data-beat="trap">
-          <span class="beat-emoji">🔥</span>
-          <div class="beat-name">Trap</div>
-          <div class="beat-bpm">140 BPM</div>
-        </div>
-        <div class="beat-card" data-beat="lofi">
-          <span class="beat-emoji">☁️</span>
-          <div class="beat-name">Lo-Fi</div>
-          <div class="beat-bpm">85 BPM</div>
-        </div>
-        <div class="beat-card" data-beat="custom" id="custom-beat-card"
-          style="grid-column:1/-1;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;">
-          <div style="flex:1;min-width:0;">
-            <div class="beat-name">Own Beat</div>
-            <div class="beat-bpm" id="custom-beat-name"
-              style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">No file chosen</div>
+    <div class="lobby-grid" id="lobby-screen">
+      <section class="panel lobby-create" id="create-panel" aria-labelledby="create-title">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Step 01</p>
+            <h2 id="create-title">Create a room</h2>
+            <p class="panel-sub">Pick a beat and invite your crew.</p>
           </div>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;flex-shrink:0;">
-            Choose file
-            <input type="file" id="custom-beat-file" accept="audio/*" style="display:none;" />
-          </label>
+          <span class="panel-number" aria-hidden="true">01</span>
         </div>
-      </div>
 
-      <!-- Locked until beat is selected -->
-      <div id="create-locked-section" class="create-locked-section">
+        <div class="section-label">Choose a beat</div>
+        <div class="beat-grid">
+          <button class="beat-card" type="button" data-beat="hiphop">
+            <span class="beat-bpm">95 BPM</span>
+            <span class="beat-name">Hip-Hop</span>
+            <span class="beat-check" aria-hidden="true"></span>
+          </button>
+          <button class="beat-card" type="button" data-beat="trap">
+            <span class="beat-bpm">140 BPM</span>
+            <span class="beat-name">Trap</span>
+            <span class="beat-check" aria-hidden="true"></span>
+          </button>
+          <button class="beat-card" type="button" data-beat="lofi">
+            <span class="beat-bpm">85 BPM</span>
+            <span class="beat-name">Lo-Fi</span>
+            <span class="beat-check" aria-hidden="true"></span>
+          </button>
+          <div class="beat-card beat-card--custom" data-beat="custom" id="custom-beat-card">
+            <div class="beat-custom-copy">
+              <span class="beat-name">Own Beat</span>
+              <span class="beat-bpm" id="custom-beat-name">No file chosen</span>
+            </div>
+            <label class="btn btn-ghost btn-sm" for="custom-beat-file">Choose file</label>
+            <input type="file" id="custom-beat-file" accept="audio/*" class="sr-only" />
+          </div>
+        </div>
 
-        <button class="btn btn-primary btn-full btn-lg" id="create-btn" disabled>Pick a beat to create a room</button>
+        <div id="create-locked-section" class="create-locked-section">
+          <button class="btn btn-primary btn-full btn-lg" id="create-btn" disabled>Pick a beat to create a room</button>
+        </div>
+      </section>
 
-      </div>
+      <aside class="panel lobby-join" id="join-panel" aria-labelledby="join-title">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Step 02</p>
+            <h2 id="join-title">Join a room</h2>
+          </div>
+          <span class="panel-number" aria-hidden="true">02</span>
+        </div>
+        <p class="panel-sub">Enter the six-character code your host shared.</p>
+        <label class="sr-only" for="join-code">Room code</label>
+        <input id="join-code" class="input input-code" type="text" placeholder="ABCD12" maxlength="6" autocomplete="off" />
+        <button class="btn btn-primary btn-full btn-lg" id="join-btn">Join room</button>
+        <p class="hint">No account needed. Just a stage name.</p>
+      </aside>
     </div>
 
-    <!-- Join Room — secondary card -->
-    <div class="lobby-join-card" id="join-panel">
-      <div class="lobby-card-header" style="margin-bottom:16px;">
-        <span class="lobby-card-icon" style="filter:drop-shadow(0 0 8px #06b6d4aa);">🚀</span>
-        <div>
-          <div class="lobby-card-title" style="color:#67e8f9;">Join Room</div>
-          <div class="lobby-card-sub">Enter a room code.</div>
-        </div>
-      </div>
-      <input id="join-code" class="input input-code lobby-join-input" type="text"
-        placeholder="ABCD12" maxlength="6" autocomplete="off" />
-      <button class="btn btn-full btn-lg" id="join-btn" style="margin-top:12px;">🚀 Join Room</button>
-    </div>
-
-  </div><!-- /#lobby-screen -->
-
-  <!-- ── Room-active: full-screen waiting room ────────────────── -->
-  <div id="waiting-panel" class="hidden">
-    <div class="room-scene">
-
-      <!-- Room code hero -->
-      <div class="room-code-float">
-        <div class="room-code-label">Room Code</div>
-        <div class="room-code-value" id="room-code-display">------</div>
-        <span class="room-code-copy" id="copy-code-btn">📋 Copy code</span>
-      </div>
-
-      <!-- Beat + players row -->
-      <div class="room-info-row">
-
-        <div class="room-beat-float">
-          <div class="room-beat-row">
-            <span id="room-beat-emoji" class="room-beat-emoji-icon">🎤</span>
-            <div class="room-beat-info">
-              <div class="room-beat-name-text" id="room-beat-name">Hip-Hop</div>
-              <div class="room-beat-sub">selected beat</div>
+    <div id="waiting-panel" class="waiting-panel hidden">
+      <div class="waiting-grid">
+        <section class="panel room-hero">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">Room code</p>
+              <h2>Waiting room</h2>
             </div>
           </div>
 
-          <div id="host-controls" class="hidden" style="margin-top:20px;">
-            <button class="btn btn-primary btn-full btn-lg" id="start-btn">🎵 Start Round</button>
-            <p class="text-muted text-center mt-2" style="font-size:0.78rem;">At least 1 player needed</p>
-            <button class="btn-back-lobby" id="back-to-lobby-btn">← Back to Lobby</button>
+          <div class="room-code-row">
+            <div class="room-code-value" id="room-code-display">------</div>
+            <button class="btn btn-ghost btn-sm" id="copy-code-btn">Copy code</button>
+          </div>
+
+          <div class="beat-summary">
+            <span class="beat-tag" id="room-beat-emoji">HH</span>
+            <div>
+              <div class="beat-name" id="room-beat-name">Hip-Hop · 95 BPM</div>
+              <div class="section-label">Selected beat</div>
+            </div>
+          </div>
+
+          <div id="host-controls" class="hidden waiting-actions">
+            <button class="btn btn-primary btn-full btn-lg" id="start-btn">Start round</button>
+            <p class="hint">At least one player is needed.</p>
+            <button class="btn btn-ghost btn-sm" id="back-to-lobby-btn">Back to lobby</button>
           </div>
 
           <div class="guest-wait-box" id="guest-wait">
-            <span class="guest-wait-dot"></span>
-            <div class="text-secondary" style="font-size:0.88rem;">Waiting for host to start...</div>
-            <button class="btn-back-lobby" id="back-to-lobby-btn-guest">← Back to Lobby</button>
-          </div>
-        </div>
-
-        <div class="room-players-float">
-          <div class="room-active-players-header">
-            <span class="player-count" id="player-count">1</span>
+            <span class="pulse-dot" aria-hidden="true"></span>
             <div>
-              <div class="room-players-label">players</div>
-              <div class="sub-label">in room</div>
+              <p>Waiting for the host to start the round…</p>
+              <button class="btn btn-ghost btn-sm" id="back-to-lobby-btn-guest">Back to lobby</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel players-panel">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">In the room</p>
+              <h2><span id="player-count">1</span> <span id="player-count-label">players</span></h2>
             </div>
           </div>
           <div class="player-list" id="player-list"></div>
-        </div>
+        </section>
+      </div>
+    </div>
 
-      </div><!-- /.room-info-row -->
+    <div id="room-flash" aria-hidden="true"></div>
+  </main>
 
-    </div><!-- /.room-scene -->
-  </div><!-- /#waiting-panel -->
-
-  <!-- flash overlay -->
-  <div id="room-flash"></div>
+  <footer class="app-footer">
+    <span>v1.0.0</span>
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms of Use</a>
+  </footer>
 
   <script src="/js/config.js"></script>
   <script src="/js/auth.js"></script>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
   <script src="/js/chat-panel.js"></script>
+  <script src="/js/beat-engine.js"></script>
   <script src="/js/lobby.js"></script>
-
-  <div class="version-badge">v1.0.0</div>
-
-  <a href="https://discord.gg/DB4wMAFTEZ" target="_blank" class="discord-btn" title="Join Discord">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-  </a>
-
-  <!-- Legal Links -->
-  <a href="/privacy.html" class="legal-link legal-link-left">Privacy Policy</a>
-  <a href="/terms.html" class="legal-link legal-link-right">Terms of Use</a>
 </body>
 </html>

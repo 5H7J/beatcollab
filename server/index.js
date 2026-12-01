@@ -27,23 +27,29 @@ const httpServer = createServer(app);
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(cors({
   origin: ALLOWED_ORIGINS.length === 1 && ALLOWED_ORIGINS[0] === '*' ? '*' : ALLOWED_ORIGINS,
   methods: ['GET', 'POST'],
 }));
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadsDir, { maxAge: '1h' }));
 app.use(express.static(path.join(__dirname, '../client')));
 app.use('/api/auth', authRoutes);
 app.use('/api/audio', audioRoutes);
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, rooms: gameManager.rooms.size, uptime: process.uptime() });
+});
 
 // ─── Socket.io Setup ───────────────────────────────────────────────────────
 const io = new Server(httpServer, {
   cors: {
     origin: ALLOWED_ORIGINS.length === 1 && ALLOWED_ORIGINS[0] === '*' ? '*' : ALLOWED_ORIGINS,
-    methods: ['GET', 'POST']
+    methods: ['GET', 'POST'],
   },
   maxHttpBufferSize: 50e6,
+  pingInterval: 20000,
+  pingTimeout: 15000,
 });
 
 io.use((socket, next) => {
@@ -90,6 +96,12 @@ function sanitizeDisplayName(value) {
   return trimmed ? trimmed.slice(0, 80) : null;
 }
 
+function broadcastRoom(code, io, event = 'room-state') {
+  const state = gameManager.getRoomState(code);
+  if (state) io.to(code).emit(event, { room: state });
+  return state;
+}
+
 io.on('connection', (socket) => {
   const currentUser = getSocketUser(socket);
   const who = currentUser.username;
@@ -105,13 +117,20 @@ io.on('connection', (socket) => {
       const state = gameManager.getRoomState(currentCode);
       if (state) {
         io.to(currentCode).emit('player-left', { room: state });
+        gameManager.maybeEndRound(currentCode, io);
       }
     }
     return result;
   }
 
+  function sendState(code) {
+    const state = gameManager.getRoomState(code);
+    if (state) socket.emit('room-state', { room: state });
+    return state;
+  }
+
   // ── Lobby ──
-  socket.on('create-room', ({ beatType, customBeatUrl, customBeatName } = {}) => {
+  socket.on('create-room', ({ beatType, customBeatUrl, customBeatName, roundDuration } = {}) => {
     if (gameManager.userRooms.get(whoId)) {
       detachFromCurrentRoom();
     }
@@ -131,7 +150,8 @@ io.on('connection', (socket) => {
       currentUser,
       normalizedBeatType,
       normalizedBeatUrl,
-      normalizedBeatType === 'custom' ? sanitizeDisplayName(customBeatName) : null
+      normalizedBeatType === 'custom' ? sanitizeDisplayName(customBeatName) : null,
+      { roundDuration }
     );
     socket.join(room.code);
     socket.emit('room-created', { room: gameManager.getRoomState(room.code) });
@@ -139,6 +159,8 @@ io.on('connection', (socket) => {
 
   socket.on('join-room', ({ roomCode } = {}) => {
     const code = (roomCode || '').toUpperCase().trim();
+    if (!code) return socket.emit('error', { message: 'Enter a room code first' });
+
     const currentCode = gameManager.userRooms.get(whoId);
     if (currentCode && currentCode !== code) {
       detachFromCurrentRoom();
@@ -151,25 +173,23 @@ io.on('connection', (socket) => {
     const state = gameManager.getRoomState(code);
     socket.emit('room-joined', { room: state, rejoined: result.rejoined });
     socket.to(code).emit('player-joined', { room: state });
+    if (result.rejoined) socket.to(code).emit('room-state', { room: state });
+  });
+
+  socket.on('request-room-state', () => {
+    const code = gameManager.userRooms.get(whoId);
+    if (code) sendState(code);
   });
 
   // ── Game ──
   socket.on('start-round', () => {
     console.log(`[!] ${who} is starting the round...`);
     const result = gameManager.startRound(currentUser, io);
-    if (result.error) return socket.emit('error', { message: result.error });
-
-    const code = gameManager.userRooms.get(whoId);
-    const state = gameManager.getRoomState(code);
-    io.to(code).emit('round-started', {
-      beatType: state.beatType,
-      customBeatUrl: state.customBeatUrl || null,
-      customBeatName: state.customBeatName || null,
-      round: state.round,
-      timeLeft: state.timeLeft,
-      totalTime: state.timeLeft,
-      players: state.players,
-    });
+    if (result.error) {
+      socket.emit('error', { message: result.error });
+      return;
+    }
+    // startRound emits `round-started` to the whole room.
   });
 
   socket.on('submit-recording', ({ audioUrl } = {}) => {
@@ -187,7 +207,11 @@ io.on('connection', (socket) => {
     const code = gameManager.userRooms.get(whoId);
     if (code) {
       const state = gameManager.getRoomState(code);
-      io.to(code).emit('player-submitted', { players: state.players });
+      socket.emit('submission-accepted', {
+        submissionId: result.submissionId,
+        room: state,
+      });
+      io.to(code).emit('player-submitted', { room: state, players: state?.players || [] });
     }
   });
 
@@ -238,7 +262,6 @@ io.on('connection', (socket) => {
     if (!code || !text || typeof text !== 'string') return;
     const clean = text.trim().slice(0, 200);
     if (!clean) return;
-    // Only broadcast to room members
     const room = gameManager.rooms.get(code);
     if (!room || !room.players.has(whoId)) return;
     io.to(code).emit('chat-message', { userId: whoId, username: who, text: clean, ts: Date.now() });
@@ -250,25 +273,29 @@ io.on('connection', (socket) => {
     const result = gameManager.disconnectUser(currentUser);
     if (result?.room && result?.code) {
       const state = gameManager.getRoomState(result.code);
-      io.to(result.code).emit('player-left', { room: state });
+      if (state) {
+        io.to(result.code).emit('player-left', { room: state });
+        gameManager.maybeEndRound(result.code, io);
+      }
     }
   });
 });
 
-// ─── Cleanup old uploads (files older than 2 hours) ───────────
+// ─── Housekeeping: delete orphaned uploads older than 3 hours ──────────────
 function cleanUploads() {
-  const cutoff = Date.now() - 2 * 60 * 60 * 1000;
+  const cutoff = Date.now() - 3 * 60 * 60 * 1000;
   fs.readdir(uploadsDir, (err, files) => {
     if (err) return;
     files.forEach(f => {
       const fp = path.join(uploadsDir, f);
       fs.stat(fp, (e, s) => {
-        if (!e && s.mtimeMs < cutoff) fs.unlink(fp, () => {});
+        if (!e && s.isFile() && s.mtimeMs < cutoff) fs.unlink(fp, () => {});
       });
     });
   });
 }
-setInterval(cleanUploads, 30 * 60 * 1000); // run every 30 min
+setInterval(cleanUploads, 30 * 60 * 1000);
+cleanUploads();
 
 // ─── Start ─────────────────────────────────────────────────────────────────
 httpServer.listen(PORT, '0.0.0.0', () => {

@@ -1,8 +1,9 @@
 node_modules/
 server/node_modules/
 server/.env
-server/uploads/*.webm
-server/uploads/*.wav
-server/uploads/*.mp3
+server/uploads/
+*.log
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/

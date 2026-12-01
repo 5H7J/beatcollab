@@ -100,9 +100,18 @@ function getToastArea() {
 function showToast(message, type = 'info') {
   const area = getToastArea();
   const t = document.createElement('div');
-  const emoji = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
-  t.className = 'toast';
-  t.textContent = `${emoji}  ${message}`;
+  t.className = `toast toast-${type}`;
+
+  const dot = document.createElement('span');
+  dot.className = 'toast-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const text = document.createElement('span');
+  text.className = 'toast-text';
+  text.textContent = message;
+
+  t.appendChild(dot);
+  t.appendChild(text);
   area.appendChild(t);
   setTimeout(() => {
     t.classList.add('removing');
@@ -110,26 +119,21 @@ function showToast(message, type = 'info') {
   }, 3000);
 }
 
-// ─── Avatar Color ──────────────────────────────────────────────
-const AV_COLORS = [
-  'linear-gradient(135deg,#7c3aed,#ec4899)',
-  'linear-gradient(135deg,#06b6d4,#7c3aed)',
-  'linear-gradient(135deg,#f59e0b,#ef4444)',
-  'linear-gradient(135deg,#10b981,#06b6d4)',
-  'linear-gradient(135deg,#ec4899,#f59e0b)',
-  'linear-gradient(135deg,#7c3aed,#06b6d4)',
-  'linear-gradient(135deg,#ef4444,#ec4899)',
-  'linear-gradient(135deg,#06b6d4,#10b981)',
-];
-function avatarStyle(username) {
-  let hash = 0;
-  for (const c of username) hash = (hash * 31 + c.charCodeAt(0)) & 0xffffffff;
-  return AV_COLORS[Math.abs(hash) % AV_COLORS.length];
+// ─── Player controls ───────────────────────────────────────────
+const PLAY_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2 19 12 8 18.8Z" fill="currentColor"></path></svg>`;
+const PAUSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"></rect><rect x="13.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"></rect></svg>`;
+
+function setPlayIcon(button, playing = false) {
+  if (!button) return;
+  button.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+  button.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  button.title = playing ? 'Pause' : 'Play';
 }
+
+// ─── Avatars ───────────────────────────────────────────────────
 function makeAvatar(username, size = '') {
   const div = document.createElement('div');
   div.className = `avatar ${size}`;
-  div.style.background = avatarStyle(username);
   div.textContent = username[0].toUpperCase();
   return div;
 }
